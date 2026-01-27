@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         DOCKERHUB_CREDENTIALS = credentials('dockerhub-cred-id')
-        IMAGE_NAME = 'nandinim887/flask-portfolio'
+        IMAGE_NAME = 'nandini88847/flask-portfolio'
     }
 
     stages {
