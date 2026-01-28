@@ -1,11 +1,21 @@
-FROM python:3.9-slim
+# Use official Node.js LTS image
+FROM node:20
 
-WORKDIR app.py / requirements.txt
+# Set working directory inside the container
+WORKDIR /app
 
+# Copy package.json and package-lock.json first (for caching)
+COPY package*.json ./
+
+# Install dependencies
+RUN npm install
+
+# Copy the rest of the app code
 COPY . .
 
-RUN pip install flask
+# Expose port (if your app runs on a web server)
+EXPOSE 3000
 
-EXPOSE 5000
+# Default command to run your app
+CMD ["node", "index.js"]
 
-CMD ["python", "app.py"]

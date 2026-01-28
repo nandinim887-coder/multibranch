@@ -1,48 +1,23 @@
 pipeline {
     agent any
-
-    environment {
-        DOCKERHUB_CREDENTIALS = credentials('dockerhub-cred-id')
-        IMAGE_NAME = 'nandini88847/flask-portfolio'
-    }
-
     stages {
-
-        stage('Build Docker Image') {
+        stage('Checkout') {
             steps {
-                echo 'Building Docker image...'
-                sh 'docker build -t $IMAGE_NAME:$BUILD_NUMBER .'
+                echo "Building branch : ${env.BRANCH_NAME}"
+                checkout scm
             }
         }
-
-        stage('Push to DockerHub') {
+        stage('Run app') {
             steps {
-                echo 'Pushing image to DockerHub...'
-                sh '''
-                  echo $DOCKERHUB_CREDENTIALS_PSW | docker login \
-                  -u $DOCKERHUB_CREDENTIALS_USR --password-stdin
-                  docker push $IMAGE_NAME:$BUILD_NUMBER
-                '''
-            }
-        }
-
-        stage('Deploy to Stage') {
-            steps {
-                echo 'Deploying application...'
-                sh '''
-                  docker rm -f flask-app || true
-                  docker run -d --name flask-app -p 5000:5000 $IMAGE_NAME:$BUILD_NUMBER
-                '''
+                echo "Running the app..."
+                sh 'node index.js'
             }
         }
     }
-
     post {
         success {
-            echo '✅ Build, Push, and Deploy completed successfully!'
-        }
-        failure {
-            echo '❌ Pipeline failed. Check logs.'
+            echo "pipeline branch ${env.BRANCH_NAME} completed successfully"
         }
     }
 }
+
